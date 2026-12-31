@@ -1,6 +1,5 @@
 html {
   background: $stock;
-  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -36,11 +35,21 @@ math { font-family: "Garamond Math", math; }
 
 // A hairline with a small turned ornament at either end.
 .rule {
-  background:
-    url('../images/ornament-left.svg') left center / auto .5em no-repeat,
-    url('../images/ornament-right.svg') right center / auto .5em no-repeat,
-    linear-gradient($hairline, $hairline) center / calc(100% - 4.3em) 1px no-repeat;
+  background: linear-gradient($hairline, $hairline) center / calc(100% - 4.3em) 1px no-repeat;
   height: .6em;
+  position: relative;
+  &::before, &::after {
+    background: $hairline;
+    content: "";
+    inset: 0 auto 0 0;
+    mask: url('../images/ornament-left.svg') left center / auto .5em no-repeat;
+    position: absolute;
+    width: 1.95em;
+  }
+  &::after {
+    inset: 0 0 0 auto;
+    mask: url('../images/ornament-right.svg') right center / auto .5em no-repeat;
+  }
 }
 
 .kicker {
@@ -104,6 +113,17 @@ math { font-family: "Garamond Math", math; }
   .active a { color: $ink; }
 }
 
+.theme-switch {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  &:focus-visible { outline: 1px solid $linkink; outline-offset: 2px; }
+}
+
 .site-name {
   font-style: italic;
   font-variant-caps: small-caps;
@@ -131,10 +151,10 @@ math { font-family: "Garamond Math", math; }
 
 // Stays in view at the top of every page, across the full window.
 .pdf-banner {
-  background: $ink;
-  box-shadow: 0 0 0 100vmax $ink;
+  background: var(--banner);
+  box-shadow: 0 0 0 100vmax var(--banner);
   clip-path: inset(0 -100vmax);
-  color: $stock;
+  color: var(--banner-ink);
   display: flex;
   gap: 1.5em;
   justify-content: space-between;
@@ -145,7 +165,7 @@ math { font-family: "Garamond Math", math; }
   strong { flex: none; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
   &:hover { text-decoration: none; }
   &:hover strong { text-decoration-thickness: 2px; }
-  &:focus-visible { outline-color: $stock; outline-offset: -3px; }
+  &:focus-visible { outline-color: var(--banner-ink); outline-offset: -3px; }
 }
 html { scroll-padding-top: 3em; }
 @media print { .pdf-banner { display: none; } }
