@@ -392,10 +392,24 @@
   }
   function paginate(compact) {
     pages = Array.prototype.slice.call(flow.querySelectorAll('.leaf'));
+    // Minutes left, without notes and references: from the top of the page, or on
+    // phones, where the foot is reached after reading the page, from its end.
+    var words = pages.map(function (leaf) {
+      if (leaf.classList.contains('back-matter')) return 0;
+      return Array.prototype.reduce.call(leaf.querySelectorAll('.frame > *, .part > *'), function (sum, block) {
+        return sum + (block.textContent.match(/\S+/g) || []).length;
+      }, 0);
+    });
+    function timeLeft(i) {
+      var left = words.slice(i).reduce(function (a, b) { return a + b; }, 0);
+      return left ? Math.ceil(left / essay.dataset.wpm) + ' min left' : '';
+    }
     pages.forEach(function (leaf, i) {
       var n = i + 1, folio = leaf.querySelector('.folio');
       folio.innerHTML = '<em></em><nav class="pager" aria-label="Pages of this essay"></nav>';
       folio.firstChild.innerHTML = essay.querySelector('.folio--static').innerHTML;
+      var left = timeLeft(compact ? n : i);
+      if (left) folio.firstChild.append('\u00a0\u00a0·\u00a0 ' + left);
       var nav = folio.lastChild;
       if (pages.length === 1) return;
       if (n > 1) nav.appendChild(link(n - 1, 'Previous', 'Previous page'));

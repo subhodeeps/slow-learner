@@ -7,7 +7,7 @@ layout: default
 {% include menu.html %}
 
 <article class="essay h-entry" id="main" itemscope itemtype="http://schema.org/BlogPosting"
-  data-journal="{{ site.title | escape }}" data-title="{{ page.title | strip_html | escape }}">
+  data-wpm="{{ site.words_per_minute | default: 238 }}" data-title="{{ page.title | strip_html | escape }}">
 
   <header class="essay-head">
     <p class="kicker">{{ page.kicker | default: page.categories.first | default: 'Essay' }}</p>
