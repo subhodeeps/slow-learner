@@ -1,6 +1,8 @@
 /*
  * Sets an essay in numbered pages of three columns, after nyrb.tex.
- * Each page is as tall as the window, so a column never has to be scrolled.
+ * Each page is as tall as the window and is shown on its own, with links to
+ * the others at its foot (#page-2 and so on). Notes and references follow on
+ * pages of two columns.
  * As in the PDF, text runs through a list of frames: on page one the frames
  * leave room for the photograph, and later pages can hold a pull quote.
  * Narrow screens and printing get the plain, unsplit text.
@@ -110,7 +112,10 @@
       if (!part && i === 0) return null;
       var rest = node.cloneNode(false);
       rest.classList.add('continued');
-      if (node.tagName === 'OL') rest.start = (node.start || 1) + i;
+      if (node.tagName === 'OL') {
+        rest.start = (node.start || 1) + i;
+        rest.style.counterReset = 'note ' + (rest.start - 1);
+      }
       if (part) rest.appendChild(part);
       kids.slice(part ? i + 1 : i).forEach(function (k) { rest.appendChild(k); });
       return rest;
@@ -162,12 +167,12 @@
     var em = parseFloat(style.fontSize), lh = parseFloat(style.lineHeight);
     var gap = 1.64 * em, width = flow.clientWidth;
     var colw = (width - gap * (cols - 1)) / cols;
-    var banner = document.querySelector('.pdf-banner');
-    // Banner, running head, folio and the space around them.
-    var chrome = 7.5 * em + (banner ? banner.offsetHeight : 0);
-    var full = Math.max(24, Math.min(62, Math.floor((window.innerHeight - chrome) / lh)));
+    // Later pages sit under the site menu, with a running head and a folio.
+    var menu = document.querySelector('.site-navigation').getBoundingClientRect().bottom + window.scrollY;
+    var chrome = menu + 7 * em;
+    var full = Math.max(14, Math.min(62, Math.floor((window.innerHeight - chrome) / lh)));
     var top = flow.getBoundingClientRect().top + window.scrollY;
-    var first = Math.max(20, Math.min(62, Math.floor((window.innerHeight - top - 3 * em) / lh)));
+    var first = Math.max(14, Math.min(62, Math.floor((window.innerHeight - top - 4 * em) / lh)));
     var queue = blocks.slice(), number = 0, unused = quotes.slice();
 
     function place(leaf, node, col, span, y) {
@@ -222,26 +227,35 @@
     while (queue.length && number < 200) {
       number++;
       var leaf = el('leaf',
-        (number > 1 ? '<div class="running-head" aria-hidden="true"><span class="journal"></span><em></em></div>' : '') +
+        (number > 1 ? '<div class="running-head" aria-hidden="true"><em></em></div>' : '') +
         '<div class="leaf-body"></div>' +
-        '<div class="folio" aria-hidden="true"><em></em><span>' + number + '</span></div>');
-      if (number > 1) {
-        leaf.querySelector('.journal').textContent = essay.dataset.journal;
-        leaf.querySelector('.running-head em').textContent = essay.dataset.title;
-      }
-      leaf.querySelector('.folio em').textContent = essay.dataset.folio;
+        '<div class="folio"></div>');
+      if (number > 1) leaf.querySelector('.running-head em').textContent = essay.dataset.title;
       flow.appendChild(leaf);
 
       var lines = number === 1 ? first : full, extras = {};
       if (number === 1 && hero) {
+        // Page one has to fit the window under the title. The photograph sits
+        // midway down the columns if there is room for text above and below it,
+        // and otherwise at their head, at the largest size that fits.
         extras.hero = true;
-        extras.deep = depth(hero, 2) + 2;
-        lines = Math.max(lines, extras.deep + 20);
-        extras.above = Math.floor((lines - extras.deep) / 2);
+        var fit = function (least, spare, text) {
+          for (var share = 74; share >= least; share -= 2) {
+            hero.style.setProperty('--photo', share + '%');
+            extras.deep = depth(hero, 2) + spare;
+            if (extras.deep + text <= lines) return true;
+          }
+          return false;
+        };
+        var midway = fit(54, 2, 16);
+        if (!midway && !fit(36, 1, 5)) lines = extras.deep + 5;
+        hero.classList.toggle('is-first', !midway);
+        extras.above = midway ? Math.floor((lines - extras.deep) / 2) : 0;
       } else if (number % 2 === 0 && unused.length) {
         extras.quote = unused[0];
         extras.col = cols === 2 ? 1 : (number % 4 === 2 ? 1 : 2);
         extras.deep = depth(unused[0].cloneNode(true), 1) + 2;
+        if (extras.deep + 8 > lines) extras = {};
       }
       var rest = draw(leaf, queue, lines, extras);
 
@@ -262,15 +276,121 @@
     }
   }
 
+  // Notes and references: whole entries in two columns, the heading above.
+  function backPages(section) {
+    var style = getComputedStyle(flow);
+    var em = parseFloat(style.fontSize), lh = parseFloat(style.lineHeight);
+    var gap = 2.03 * em, colw = (flow.clientWidth - gap) / 2;
+    var queue = [section.querySelector('ul, ol')], opening = true;
+    while (queue.length) {
+      var leaf = el('leaf ' + section.className,
+        '<div class="running-head" aria-hidden="true"><em></em></div><div class="leaf-body"></div><div class="folio"></div>');
+      leaf.querySelector('.running-head em').textContent = essay.dataset.title;
+      var body = leaf.querySelector('.leaf-body');
+      if (opening) {
+        body.before(section.querySelector('.rule').cloneNode(true), section.querySelector('.section-title').cloneNode(true));
+      }
+      opening = false;
+      flow.appendChild(leaf);
+      var room = window.innerHeight - (body.getBoundingClientRect().top - leaf.getBoundingClientRect().top)
+        - (document.querySelector('.site-navigation').getBoundingClientRect().bottom + window.scrollY) - 4 * em;
+      var draw = function (lines) {
+        var text = queue;
+        body.replaceChildren();
+        body.style.height = lines * lh + 'px';
+        for (var c = 0; c < 2; c++) {
+          var frame = el('frame');
+          frame.style.cssText = 'top:0;width:' + colw + 'px;left:' + c * (colw + gap) + 'px';
+          body.appendChild(frame);
+          if (text.length) text = fill(frame, text, lines * lh, lh);
+        }
+        return text;
+      };
+      var hi = Math.max(14, Math.floor(room / lh)), rest = draw(hi);
+      if (!rest.length) { // level the last two columns
+        var lo = 2;
+        while (lo < hi) {
+          var mid = (lo + hi) >> 1;
+          if (draw(mid).length) lo = mid + 1; else hi = mid;
+        }
+        rest = draw(hi);
+      }
+      queue = rest;
+    }
+  }
+
+  // ---- Showing one page at a time ---------------------------------------
+  var pages = [], current = 1;
+  var back = Array.prototype.slice.call(essay.querySelectorAll('.back-matter'));
+
+  function unpage() {
+    delete essay.dataset.page;
+    pages = [];
+    flow.after.apply(flow, back);
+  }
+  function link(n, text, label) {
+    var a = document.createElement('a');
+    a.href = '#page-' + n;
+    a.textContent = text;
+    a.setAttribute('aria-label', label);
+    return a;
+  }
+  function paginate() {
+    pages = Array.prototype.slice.call(flow.querySelectorAll('.leaf'));
+    pages.forEach(function (leaf, i) {
+      var n = i + 1, folio = leaf.querySelector('.folio');
+      folio.innerHTML = '<em></em><nav class="pager" aria-label="Pages of this essay"></nav>';
+      folio.firstChild.textContent = essay.dataset.folio;
+      var nav = folio.lastChild;
+      if (pages.length === 1) return;
+      if (n > 1) nav.appendChild(link(n - 1, 'Previous', 'Previous page'));
+      pages.forEach(function (_, j) {
+        // Long essays list the first, last and neighbouring pages only.
+        if (pages.length > 10 && j && j < pages.length - 1 && Math.abs(j - i) > 2) {
+          if (Math.abs(j - i) === 3) nav.append('…');
+          return;
+        }
+        var a = link(j + 1, j + 1, 'Page ' + (j + 1));
+        if (j === i) a.setAttribute('aria-current', 'page');
+        nav.appendChild(a);
+      });
+      if (n < pages.length) nav.appendChild(link(n + 1, 'Next', 'Next page'));
+      // Lets the browser's find-in-page search the pages that are not showing.
+      leaf.addEventListener('beforematch', function () { show(n); });
+    });
+  }
+  function show(n) {
+    current = Math.max(1, Math.min(pages.length, n));
+    essay.dataset.page = current;
+    pages.forEach(function (leaf, i) {
+      if (i + 1 === current) leaf.removeAttribute('hidden');
+      else leaf.setAttribute('hidden', 'until-found');
+    });
+  }
+  // Follows #page-3, or a link to something inside a page such as a footnote.
+  function follow() {
+    var hash = decodeURIComponent(location.hash.slice(1)), match = /^page-(\d+)$/.exec(hash);
+    var target = !match && hash && document.getElementById(hash);
+    if (pages.length && (match || !hash)) { show(match ? +match[1] : 1); window.scrollTo(0, 0); return; }
+    if (!target) return;
+    pages.forEach(function (leaf, i) { if (leaf.contains(target)) show(i + 1); });
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', follow);
+
   var lastWidth, lastHeight;
   function layout() {
+    var place = pages.length > 1 ? (current - 1) / (pages.length - 1) : 0;
+    unpage();
     var em = parseFloat(getComputedStyle(flow).fontSize);
-    var ratio = window.scrollY / (root.scrollHeight || 1);
     var cols = essay.clientWidth / em >= 46 ? 3 : essay.clientWidth / em >= 32 ? 2 : 1;
     lastWidth = window.innerWidth; lastHeight = window.innerHeight;
-    if (hero) { hero.removeAttribute('style'); hero.classList.remove('is-placed'); }
-    if (cols === 1) plain(); else paged(cols);
-    if (window.scrollY > 0) window.scrollTo(0, ratio * root.scrollHeight);
+    if (hero) { hero.removeAttribute('style'); hero.classList.remove('is-placed', 'is-first'); }
+    if (cols === 1) { plain(); return; }
+    paged(cols);
+    back.forEach(function (section) { section.remove(); backPages(section); });
+    paginate();
+    show(1 + Math.round(place * (pages.length - 1)));
   }
 
   function maths() {
@@ -292,7 +412,8 @@
     }, 150);
   });
   window.addEventListener('beforeprint', function () {
-    if (hero) { hero.removeAttribute('style'); hero.classList.remove('is-placed'); }
+    if (hero) { hero.removeAttribute('style'); hero.classList.remove('is-placed', 'is-first'); }
+    unpage();
     plain();
   });
   window.addEventListener('afterprint', layout);
@@ -306,11 +427,8 @@
     new Promise(function (done) { setTimeout(done, 2500); })
   ]).then(function () {
     try { maths(); layout(); }
-    catch (error) { console.error(error); plain(); }
+    catch (error) { console.error(error); unpage(); plain(); }
     root.classList.remove('js');
-    if (location.hash) {
-      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView();
-    }
+    if (location.hash) follow();
   });
 })();
