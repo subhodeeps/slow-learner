@@ -20,6 +20,8 @@
 html:has(.front) { scroll-snap-type: y proximity; scroll-padding-top: 2.2em; }
 .front { scroll-margin-top: 3em; scroll-snap-align: start; }
 .contents { scroll-snap-align: start; padding-top: 1.4em; }
+// Even a short list, with the footer, fills the screen, so the scroll can land.
+.front ~ .home { min-height: calc(100svh - 12em); }
 
 .home h2, .home h3, .lead h2 { font-family: $display; font-weight: 700; }
 .lead h2 a, .home h3 a { color: $ink; }

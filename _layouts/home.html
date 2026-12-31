@@ -42,7 +42,7 @@ layout: default
     <h2 class="section-title">{% if first_page %}Contents{% else %}Page {{ paginator.page }}{% endif %}</h2>
     <ul class="entries">
     {% for post in posts %}
-      {% if first_page and forloop.first %}{% continue %}{% endif %}
+      {% if first_page and forloop.first and site.posts.size > 1 %}{% continue %}{% endif %}
       {% include post-list-item.html %}
     {% endfor %}
     </ul>
