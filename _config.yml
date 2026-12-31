@@ -13,11 +13,12 @@
 # you will see them accessed via {{ site.title }}, {{ site.email }}, and so on.
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
-title: Subhodeep Sarkar
+title: Slow Learner
+author: Subhodeep Sarkar
 lang: en-GB
-description: Essays
-baseurl: "" # the subpath of your site, e.g. /blog
-url: "https://subhodeeps.github.io" # the base hostname & protocol for your site
+description: Essays by Subhodeep Sarkar
+baseurl: "/slow-learner" # must match the name of the GitHub repo
+url: "https://subhodeeps.github.io" # GitHub Pages serves the repo at url + baseurl
 icon: /assets/images/icon-512.png
 
 # Build settings

@@ -6,18 +6,14 @@ layout: default
 {% if paginator and paginator.page > 1 %}{% assign first_page = false %}{% endif %}
 
 {% if first_page %}
+<div class="front">
 <header class="masthead">
   <h1>{{ site.title }}</h1>
   <p class="masthead-line">{{ site.description }}</p>
   <div class="rule"></div>
   {% include menu.html %}
 </header>
-{% else %}
-  {% include menu.html %}
-{% endif %}
 
-<main class="home" id="main">
-  {% if first_page %}
   {% assign post = posts.first %}
   <article class="lead{% if post.hero %} lead--hero{% endif %}">
     <div class="lead-text">
@@ -34,7 +30,12 @@ layout: default
     </figure>
     {% endif %}
   </article>
-  {% endif %}
+</div>
+{% else %}
+  {% include menu.html %}
+{% endif %}
+
+<main class="home" id="main">
 
   <section id="contents" class="contents">
     <div class="rule"></div>

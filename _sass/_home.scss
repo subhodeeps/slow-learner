@@ -15,8 +15,14 @@
 }
 .masthead-line { color: $muted; font-style: italic; margin-top: .7em; }
 
-.home h2, .home h3 { font-family: $display; font-weight: 700; }
-.home h2 a, .home h3 a { color: $ink; }
+// The first screen: masthead and latest essay, down to the photo's caption.
+// One scroll then settles on the contents.
+html:has(.front) { scroll-snap-type: y proximity; scroll-padding-top: 2.2em; }
+.front { scroll-margin-top: 3em; scroll-snap-align: start; }
+.contents { scroll-snap-align: start; padding-top: 1.4em; }
+
+.home h2, .home h3, .lead h2 { font-family: $display; font-weight: 700; }
+.lead h2 a, .home h3 a { color: $ink; }
 
 .lead {
   margin: 2.6em 0 3em;
@@ -53,6 +59,24 @@
   // The photograph takes the two right columns, as on page one of the PDF.
   .lead--hero { display: grid; gap: $gutter; grid-template-columns: repeat(3, 1fr); }
   .lead--hero .hero { grid-column: 2 / 4; }
-  .lead--hero .hero img { width: 100%; }
+  .lead--hero .hero img { margin: 0 auto; max-height: calc(100svh - 17.5em); min-height: 10em; width: auto; }
+  .front {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 2.25em);
+  }
+  .front .masthead { padding-top: clamp(.6em, 3vh, 2.6em); }
+  .front .lead { align-content: center; flex: 1; margin: 1em 0; }
 }
 @media (max-width: 899px) { .lead .hero { margin-top: 1.6em; } }
+
+// Shorter windows show less of the opening paragraph.
+@media (min-width: 900px) and (max-height: 860px) {
+  .lead--hero .lead-excerpt { -webkit-box-orient: vertical; -webkit-line-clamp: 9; display: -webkit-box; overflow: hidden; }
+  .lead--hero h2 { font-size: 1.7em; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .lead--hero .lead-excerpt { -webkit-line-clamp: 5; margin: .6em 0; }
+  .lead--hero h2 { font-size: 1.5em; }
+}
