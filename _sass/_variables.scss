@@ -31,10 +31,7 @@
 }
 
 :root { @include snow; }
-// Follows the system unless the reader has chosen; print is always light.
-@media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { @include night; }
-}
+// Light unless the reader picks dark from the menu; print is always light.
 @media screen {
   :root[data-theme="dark"] { @include night; }
 }

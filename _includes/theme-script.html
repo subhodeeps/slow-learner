@@ -1,11 +1,10 @@
 <script>
   // Runs before the page is drawn, so a chosen theme never flashes.
   (function (root) {
-    var system = matchMedia('(prefers-color-scheme: dark)');
     var saved;
     try { saved = localStorage.getItem('theme'); } catch (e) {}
-    if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
-    function dark() { return root.dataset.theme ? root.dataset.theme === 'dark' : system.matches; }
+    if (saved === 'dark') root.dataset.theme = saved;
+    function dark() { return root.dataset.theme === 'dark'; }
     function sync() {
       document.querySelector('meta[name="theme-color"]').content = dark() ? '#20242D' : '#2E3441';
       document.querySelectorAll('.theme-switch').forEach(function (b) {
@@ -15,7 +14,6 @@
       });
     }
     document.addEventListener('DOMContentLoaded', sync);
-    system.addEventListener('change', sync);
     document.addEventListener('click', function (event) {
       if (!event.target.closest('.theme-switch')) return;
       root.dataset.theme = dark() ? 'light' : 'dark';
