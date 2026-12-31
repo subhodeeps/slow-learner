@@ -1,0 +1,15 @@
+#search { margin: 1.2em auto 0; max-width: 16em; }
+#search button { display: none; }
+#search__input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid $hairline;
+  border-radius: 0;
+  color: $ink;
+  font: italic 1em $serif;
+  padding: .3em;
+  text-align: center;
+  width: 100%;
+  &:focus { border-color: $linkink; outline: none; }
+  &::placeholder { color: $muted; opacity: 1; }
+}

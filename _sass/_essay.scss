@@ -1,0 +1,165 @@
+.essay-head {
+  padding-top: 2.4em;
+  text-align: center;
+  h1 {
+    font-family: $display;
+    font-size: clamp(1.75em, 4.4vw, 2.72em);
+    font-weight: 700;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .byline { margin-top: .8em; }
+  .rule { margin: .9em 0 1.3em; }
+}
+
+.js .flow { visibility: hidden; }
+
+// ---- Text ----------------------------------------------------------------
+.flow, .page-body {
+  hanging-punctuation: first allow-end last;
+  hyphenate-limit-chars: 6 3 3;
+  hyphens: auto;
+  text-align: justify;
+
+  p { margin: 0; text-indent: 1.1em; text-wrap: wrap; }
+  p:first-child, h2 + p, h3 + p, h4 + p, .continued, blockquote p, li p { text-indent: 0; }
+  .continued p:first-child { text-indent: 0; }
+
+  h2, h3, h4 {
+    font-family: $display;
+    font-size: 1.14em;
+    font-weight: 700;
+    hyphens: none;
+    line-height: 1.24;
+    margin: .9em 0 .3em;
+    text-align: left;
+  }
+  h3, h4 { font-size: 1em; }
+
+  blockquote {
+    font-size: .924em;
+    line-height: 1.27;
+    margin: .6em .7em .6em 1.14em;
+    &.continued { margin-top: 0; }
+  }
+  ul, ol { margin: .3em 0; padding-left: 1.5em; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  figure:not(.hero) { margin: .8em 0; }
+  figure:not(.hero) figcaption { color: $muted; font-size: .92em; font-style: italic; margin-top: .4em; text-align: center; }
+  pre { hyphens: none; margin: .6em 0; overflow-x: auto; text-align: left; }
+  hr { border: 0; border-top: 1px solid $hairline; margin: 1.2em 0; }
+}
+
+// Frame joins: the last line before a join is a full line.
+.broken { text-align-last: justify; }
+.hyphen::after { content: "\2010"; }
+
+.lead-in { font-variant-caps: small-caps; letter-spacing: .06em; }
+
+// Three-line italic swash initial: cap height on line one, foot on line three.
+.initial {
+  float: left;
+  font-feature-settings: "swsh";
+  font-size: 4.75em;
+  font-style: italic;
+  height: .769em;
+  line-height: .769;
+  margin: -.024em .05em 0 -.03em;
+  text-indent: 0;
+}
+// The swash I leans over the next two lines, which tuck in under it.
+.initial-i {
+  margin-left: -.06em;
+  margin-right: 0;
+  shape-outside: polygon(0 0, .65em 0, .65em .25em, .55em .26em, .55em .5em, .5em .52em, .5em .769em, 0 .769em);
+  width: .66em;
+}
+
+.endmark {
+  background: $ink;
+  display: inline-block;
+  height: .42em;
+  margin-left: .2em;
+  vertical-align: .05em;
+  width: .42em;
+}
+
+.pull-quote {
+  hyphens: none;
+  text-align: left;
+  p {
+    font-size: 1.152em;
+    font-style: italic;
+    line-height: 1.264;
+    margin: .45em 0;
+    text-indent: -.4em;
+    padding-left: .4em;
+  }
+}
+
+// ---- Pages of columns ----------------------------------------------------
+.leaf-body { position: relative; }
+.leaf-body > * { box-sizing: border-box; position: absolute; }
+.frame { display: flow-root; }
+
+.leaf-body > .hero, .leaf-body > .pull-quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hero.is-placed img { margin: 0 auto; width: 74%; }
+
+.running-head, .folio {
+  color: $muted;
+  display: flex;
+  font-size: .86em;
+  justify-content: space-between;
+}
+.running-head { margin-bottom: 1.5em; padding-top: 3.4em; }
+.running-head .journal { font-style: italic; font-variant-caps: small-caps; letter-spacing: .05em; }
+.folio { margin-top: 1.2em; span { color: $ink; } }
+.folio--static { font-style: italic; justify-content: flex-start; margin-top: 2em; }
+.flow--paged ~ .folio--static { display: none; }
+
+// ---- Unsplit text: narrow screens, printing, no script --------------------
+.flow:not(.flow--paged), .page-body {
+  margin: 0 auto;
+  max-width: 34em;
+  .hero { margin: .3em 0 1.5em; }
+  .pull-quote { margin: 1.4em 0; }
+}
+
+// ---- Notes and references -------------------------------------------------
+.back-matter {
+  padding-top: 3em;
+  ul, ol {
+    column-gap: 2.03em;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    break-inside: avoid;
+    font-size: .957em;
+    line-height: 1.295;
+    margin-bottom: .4em;
+    padding-left: 2em;
+    text-indent: -2em;
+  }
+}
+.notes {
+  ol { counter-reset: note; }
+  li { counter-increment: note; }
+  li > p:first-child::before { content: counter(note) ".\2002"; }
+  li > p + p { text-indent: 0; }
+}
+@media (min-width: 760px) { .back-matter ul, .back-matter ol { columns: 2; } }
+
+@media print {
+  @page { margin: 16mm 15mm; }
+  body { font-size: 9.2pt; max-width: none; padding: 0; }
+  .site-navigation, .site-footer, .skip-navigation { display: none; }
+  .flow { column-gap: $gutter; columns: 3; max-width: none !important; }
+  .flow .hero, .pull-quote { break-inside: avoid; }
+}

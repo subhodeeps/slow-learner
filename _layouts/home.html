@@ -1,0 +1,57 @@
+---
+layout: default
+---
+{% assign posts = paginator.posts | default: site.posts %}
+{% assign first_page = true %}
+{% if paginator and paginator.page > 1 %}{% assign first_page = false %}{% endif %}
+
+{% if first_page %}
+<header class="masthead">
+  <h1>{{ site.title }}</h1>
+  <p class="masthead-line">{{ site.description }}</p>
+  <div class="rule"></div>
+  {% include menu.html %}
+</header>
+{% else %}
+  {% include menu.html %}
+{% endif %}
+
+<main class="home" id="main">
+  {% if first_page %}
+  {% assign post = posts.first %}
+  <article class="lead{% if post.hero %} lead--hero{% endif %}">
+    <div class="lead-text">
+      <p class="kicker">{{ post.kicker | default: post.categories.first | default: 'Essay' }}</p>
+      {% if post.title != "" %}<h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>{% endif %}
+      {% if post.author %}<p class="byline"><em>By</em> <span>{{ post.author }}</span></p>{% endif %}
+      <p class="lead-excerpt">{% include post-excerpt.html words=80 %}</p>
+      <p class="entry-date"><a href="{{ post.url | relative_url }}">Continue reading</a> &nbsp;·&nbsp; {{ post.date | date: "%B %-d, %Y" }}</p>
+    </div>
+    {% if post.hero %}
+    <figure class="hero">
+      <a href="{{ post.url | relative_url }}" tabindex="-1"><img src="{{ post.hero.src }}" alt="{{ post.hero.alt | escape }}"></a>
+      {% if post.hero.caption %}<figcaption>{{ post.hero.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+  </article>
+  {% endif %}
+
+  <section id="contents" class="contents">
+    <div class="rule"></div>
+    <h2 class="section-title">{% if first_page %}Contents{% else %}Page {{ paginator.page }}{% endif %}</h2>
+    <ul class="entries">
+    {% for post in posts %}
+      {% if first_page and forloop.first %}{% continue %}{% endif %}
+      {% include post-list-item.html %}
+    {% endfor %}
+    </ul>
+  </section>
+
+  {% if paginator.total_pages > 1 %}
+  <nav class="pagination" aria-label="Pages">
+    <span>{% if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}">Older</a>{% endif %}</span>
+    <span>{{ paginator.page }} of {{ paginator.total_pages }}</span>
+    <span>{% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}">Newer</a>{% endif %}</span>
+  </nav>
+  {% endif %}
+</main>

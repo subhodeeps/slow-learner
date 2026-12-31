@@ -1,0 +1,11 @@
+<li class="entry">
+  <p class="kicker">{{ post.kicker | default: post.categories.first | default: 'Essay' }}</p>
+  {% if post.title != "" %}
+    <h3 class="entry-title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+    {% if post.author %}<p class="entry-byline"><em>By</em> {{ post.author }}</p>{% endif %}
+    <p class="entry-excerpt">{% include post-excerpt.html %}</p>
+  {% else %}
+    <p class="entry-untitled"><a href="{{ post.url | relative_url }}">{% include post-excerpt.html %}</a></p>
+  {% endif %}
+  <p class="entry-date"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></p>
+</li>

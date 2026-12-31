@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F6F7F9">
+    <title>{% if page.layout != 'home' and page.title and page.title != "" %}{{ page.title | strip_html }} &mdash; {% endif %}{{ site.title }}</title>
+    <meta name="description" content="{% if page.excerpt and page.layout == 'post' %}{{ page.excerpt | strip_html | normalize_whitespace | truncatewords: 32 | escape }}{% else %}{{ site.description | escape }}{% endif %}">
+    <link rel="preload" href="{{ '/assets/fonts/ebgaramond-regular.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ '/assets/fonts/texgyreschola-bold.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?{{ site.time | date: '%s' }}">
+    <link rel="apple-touch-icon" href="{{ site.icon | relative_url }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
+    {%- if jekyll.environment == 'production' and site.google_analytics -%}
+      {%- include google-analytics.html -%}
+    {%- endif -%}
+  </head>
+  <body class="layout-{{ page.layout }}">
+    <a href="#main" class="skip-navigation">Skip to {% if page.layout == 'home' %}list of posts{% else %}content{% endif %}</a>
+
+    {% include pdf-banner.html %}
+
+    {{ content }}
+
+    <footer class="site-footer">
+      <div class="rule"></div>
+      {% unless site.hide_search %}{% include search.html %}{% endunless %}
+      {% unless site.hide_credits %}
+        <p class="site-credits"><a href="https://github.com/patdryburgh/hitchens">Hitchens Theme</a> powered by <a href="https://jekyllrb.com">Jekyll</a></p>
+      {% endunless %}
+    </footer>
+  </body>
+</html>

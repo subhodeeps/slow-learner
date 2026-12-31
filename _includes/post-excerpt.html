@@ -1,0 +1,2 @@
+{%- assign words = include.words | default: site.excerpt_length | default: 34 -%}
+{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: words, '…' }}

@@ -1,0 +1,15 @@
+// Amore Notes, Snow: the palette of nyrb.tex.
+$stock:     #F6F7F9;
+$ink:       #2E3441;
+$linkink:   #2E235E;
+$muted:     #5A5F6A;
+$hairline:  #A6A9B0;
+
+$serif:     "EB Garamond", Garamond, "Times New Roman", serif;
+$display:   "TeX Gyre Schola", "Century Schoolbook", "EB Garamond", serif;
+$mono:      "Libertinus Mono", ui-monospace, Menlo, monospace;
+
+// Leading and gutters as fractions of the body size (9.2/11.2pt in the PDF).
+$leading:   1.2174;
+$gutter:    1.64em;
+$measure:   55.6em;

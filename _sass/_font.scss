@@ -1,0 +1,17 @@
+@mixin face($family, $file, $weight: 400, $style: normal) {
+  @font-face {
+    font-family: $family;
+    src: url('../fonts/#{$file}.woff2') format('woff2');
+    font-weight: $weight;
+    font-style: $style;
+    font-display: swap;
+  }
+}
+
+@include face("EB Garamond", "ebgaramond-regular");
+@include face("EB Garamond", "ebgaramond-italic", 400, italic);
+@include face("EB Garamond", "ebgaramond-bold", 700);
+@include face("EB Garamond", "ebgaramond-bolditalic", 700, italic);
+@include face("TeX Gyre Schola", "texgyreschola-bold", 700);
+@include face("Libertinus Mono", "libertinusmono-regular");
+@include face("Garamond Math", "garamond-math");

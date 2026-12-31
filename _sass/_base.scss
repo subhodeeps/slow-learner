@@ -1,0 +1,151 @@
+html {
+  background: $stock;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: $ink;
+  font-family: $serif;
+  font-size: clamp(18px, 1.25vw, 22px);
+  font-variant-numeric: lining-nums;
+  line-height: $leading;
+  line-height: round(#{$leading}em, 1px);
+  margin: 0 auto;
+  max-width: $measure;
+  padding: 0 clamp(1.1em, 4vw, 4.5em);
+  box-sizing: content-box;
+}
+
+em, i, cite { font-style: italic; }
+strong, b { font-weight: 700; }
+sup { font-size: .7em; line-height: 0; vertical-align: .45em; }
+
+a {
+  color: $linkink;
+  text-decoration: none;
+  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  &:focus-visible { outline: 1px solid $linkink; outline-offset: 2px; }
+}
+
+img { display: block; height: auto; max-width: 100%; }
+
+code, pre { font-family: $mono; font-size: .84em; }
+
+math { font-family: "Garamond Math", math; }
+
+// A hairline with a small turned ornament at either end.
+.rule {
+  background:
+    url('../images/ornament-left.svg') left center / auto .5em no-repeat,
+    url('../images/ornament-right.svg') right center / auto .5em no-repeat,
+    linear-gradient($hairline, $hairline) center / calc(100% - 4.3em) 1px no-repeat;
+  height: .6em;
+}
+
+.kicker {
+  color: $muted;
+  font-size: .8em;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.byline {
+  span {
+    font-family: $display;
+    font-size: .95em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    margin-left: .25em;
+    text-transform: uppercase;
+  }
+  a { color: $ink; }
+}
+
+.section-title {
+  font-family: $display;
+  font-size: 1.14em;
+  font-variant-caps: small-caps;
+  font-weight: 700;
+  letter-spacing: .07em;
+  line-height: 1.24;
+  margin: .5em 0 1em;
+  text-align: center;
+}
+
+.hero {
+  margin: 0;
+  img {
+    border: 1px solid $hairline;
+    box-sizing: border-box;
+  }
+  figcaption {
+    color: $muted;
+    font-size: .92em;
+    font-style: italic;
+    line-height: 1.2;
+    margin-top: .5em;
+    text-align: center;
+  }
+}
+
+.site-navigation {
+  align-items: baseline;
+  color: $muted;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: .9em;
+  gap: .2em 1.5em;
+  justify-content: space-between;
+  padding: 1.4em 0 0;
+  a { color: inherit; }
+  ul { display: flex; gap: 1.4em; list-style: none; margin: 0; padding: 0; }
+  li { font-style: italic; }
+  .active a { color: $ink; }
+}
+
+.site-name {
+  font-style: italic;
+  font-variant-caps: small-caps;
+  letter-spacing: .05em;
+}
+
+.site-footer {
+  color: $muted;
+  font-size: .9em;
+  padding: 3em 0 2.5em;
+  text-align: center;
+  a { color: inherit; }
+}
+.site-credits { font-style: italic; margin-top: .8em; }
+
+.skip-navigation {
+  background: $stock;
+  left: 1em;
+  padding: .5em 1em;
+  position: absolute;
+  top: -4em;
+  z-index: 2;
+  &:focus { top: .5em; }
+}
+
+// Stays in view at the top of every page, across the full window.
+.pdf-banner {
+  background: $ink;
+  box-shadow: 0 0 0 100vmax $ink;
+  clip-path: inset(0 -100vmax);
+  color: $stock;
+  display: flex;
+  gap: 1.5em;
+  justify-content: space-between;
+  padding: .5em 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  strong { flex: none; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  &:hover { text-decoration: none; }
+  &:hover strong { text-decoration-thickness: 2px; }
+  &:focus-visible { outline-color: $stock; outline-offset: -3px; }
+}
+html { scroll-padding-top: 3em; }
+@media print { .pdf-banner { display: none; } }

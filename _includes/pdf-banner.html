@@ -1,0 +1,12 @@
+{%- comment -%} An essay offers its own PDF; every other page offers the latest one. {%- endcomment -%}
+{%- if page.pdf -%}
+  {%- assign edition = page -%}
+{%- else -%}
+  {%- assign edition = site.posts | where_exp: "p", "p.pdf" | first -%}
+{%- endif -%}
+{%- if edition -%}
+<a class="pdf-banner" href="{{ edition.pdf | relative_url }}" type="application/pdf">
+  <span>{% if page.pdf %}This essay is also a typeset PDF{% else %}Latest essay: <em>{{ edition.title }}</em>{% endif %}</span>
+  <strong>Read the PDF</strong>
+</a>
+{%- endif -%}

@@ -1,0 +1,58 @@
+.masthead {
+  padding-top: 2.6em;
+  text-align: center;
+  h1 {
+    font-family: $display;
+    font-size: clamp(1.7em, 4.9vw, 3.1em);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .rule { margin-top: .9em; }
+  .site-navigation { justify-content: center; padding-top: .5em; }
+  .site-name { display: none; }
+}
+.masthead-line { color: $muted; font-style: italic; margin-top: .7em; }
+
+.home h2, .home h3 { font-family: $display; font-weight: 700; }
+.home h2 a, .home h3 a { color: $ink; }
+
+.lead {
+  margin: 2.6em 0 3em;
+  h2 { font-size: 1.95em; line-height: 1.12; margin: .15em 0 .4em; text-wrap: balance; }
+}
+.lead-excerpt { hyphens: auto; margin: 1em 0; text-align: justify; }
+.lead:not(.lead--hero) { margin-left: auto; margin-right: auto; max-width: 36em; text-align: center; }
+
+.entries {
+  display: grid;
+  gap: 2.4em $gutter;
+  list-style: none;
+  margin: 1.6em 0 0;
+  padding: 0;
+}
+.entry-title { font-size: 1.16em; line-height: 1.2; margin: .1em 0 .3em; text-wrap: balance; }
+.entry-byline { font-size: .95em; }
+.entry-excerpt { margin: .45em 0; }
+.entry-untitled { font-size: 1.15em; font-style: italic; line-height: 1.26; margin: .2em 0 .45em; a { color: $ink; } }
+.entry-date { color: $muted; font-size: .88em; font-style: italic; }
+
+.pagination {
+  color: $muted;
+  display: grid;
+  font-style: italic;
+  grid-template-columns: 1fr auto 1fr;
+  margin-top: 3em;
+  span:last-child { text-align: right; }
+}
+
+@media (min-width: 640px) { .entries { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .entries { grid-template-columns: repeat(3, 1fr); }
+  // The photograph takes the two right columns, as on page one of the PDF.
+  .lead--hero { display: grid; gap: $gutter; grid-template-columns: repeat(3, 1fr); }
+  .lead--hero .hero { grid-column: 2 / 4; }
+  .lead--hero .hero img { width: 100%; }
+}
+@media (max-width: 899px) { .lead .hero { margin-top: 1.6em; } }
