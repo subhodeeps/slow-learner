@@ -340,7 +340,7 @@
     pages.forEach(function (leaf, i) {
       var n = i + 1, folio = leaf.querySelector('.folio');
       folio.innerHTML = '<em></em><nav class="pager" aria-label="Pages of this essay"></nav>';
-      folio.firstChild.textContent = essay.dataset.folio;
+      folio.firstChild.innerHTML = essay.querySelector('.folio--static').innerHTML;
       var nav = folio.lastChild;
       if (pages.length === 1) return;
       if (n > 1) nav.appendChild(link(n - 1, 'Previous', 'Previous page'));

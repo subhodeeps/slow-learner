@@ -1,13 +1,13 @@
 ---
 layout: default
 ---
-{% assign domain = page.author_url | default: site.url | remove: 'https://' | remove: 'http://' | split: '/' | first %}
+{% assign home = page.author_url | default: site.url %}
+{% assign domain = home | remove: 'https://' | remove: 'http://' | split: '/' | first %}
 <script>document.documentElement.classList.add('js')</script>
 {% include menu.html %}
 
 <article class="essay h-entry" id="main" itemscope itemtype="http://schema.org/BlogPosting"
-  data-journal="{{ site.title | escape }}" data-title="{{ page.title | strip_html | escape }}"
-  data-folio="{{ page.date | date: "%B %-d, %Y" }} &nbsp;·&nbsp; {{ domain }}">
+  data-journal="{{ site.title | escape }}" data-title="{{ page.title | strip_html | escape }}">
 
   <header class="essay-head">
     <p class="kicker">{{ page.kicker | default: page.categories.first | default: 'Essay' }}</p>
@@ -40,7 +40,7 @@ layout: default
   </section>
   {% endif %}
 
-  <p class="folio folio--static"><time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %-d, %Y" }}</time> &nbsp;·&nbsp; {{ domain }}</p>
+  <p class="folio folio--static"><time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %-d, %Y" }}</time> &nbsp;·&nbsp; <a href="{{ home }}">{{ domain }}</a></p>
 
   {% if site.disqus.shortname %}{% include disqus-comments.html %}{% endif %}
 </article>
