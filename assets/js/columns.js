@@ -5,7 +5,8 @@
  * pages of two columns.
  * As in the PDF, text runs through a list of frames: on page one the frames
  * leave room for the photograph, and later pages can hold a pull quote.
- * Narrow screens and printing get the plain, unsplit text.
+ * Phones get one column in pages a few screens long (see parts below), without
+ * the pull quotes. Printing gets the plain, unsplit text.
  */
 (function () {
   'use strict';
@@ -157,6 +158,60 @@
         flow.appendChild(quotes[i / every - 1].cloneNode(true));
       }
       flow.appendChild(b.cloneNode(true));
+    });
+  }
+
+  // Phones: pages of about three screens, cut only between paragraphs or
+  // reference entries, so that each scrolls a little and then ends.
+  function parts() {
+    flow.className = 'flow e-content flow--parts';
+    flow.replaceChildren();
+    var screens = 3 * window.innerHeight;
+
+    function section(cls, items, wrap, before) {
+      function open(first) {
+        var leaf = el('leaf ' + cls, first ? '' : '<div class="running-head" aria-hidden="true"><em></em></div>');
+        if (!first) leaf.querySelector('em').textContent = essay.dataset.title;
+        flow.appendChild(leaf);
+        return leaf;
+      }
+      var trial = open(true), list = wrap(0);
+      trial.appendChild(list);
+      items.forEach(function (item) { list.appendChild(item.cloneNode(true)); });
+      var top = list.getBoundingClientRect().top;
+      var ends = Array.prototype.map.call(list.children, function (n) { return bottom(n) - top; });
+      var total = ends[ends.length - 1] || 0;
+      trial.remove();
+
+      var count = Math.max(1, Math.round(total / screens)), start = 0;
+      for (var k = 1; k <= count; k++) {
+        // Cut at the paragraph end nearest to an even share of the text.
+        var goal = total * k / count, stop = start + 1;
+        while (stop < items.length && (k === count || Math.abs(ends[stop] - goal) < Math.abs(ends[stop - 1] - goal))) stop++;
+        while (stop < items.length && /^H[1-6]$/.test(items[stop - 1].tagName) && stop > start + 1) stop--;
+        if (start >= items.length) break;
+        var leaf = open(cls === '' && start === 0);
+        if (start === 0) before.forEach(function (n) { leaf.appendChild(n); });
+        var holder = wrap(start);
+        items.slice(start, stop).forEach(function (item) { holder.appendChild(item.cloneNode(true)); });
+        leaf.appendChild(holder);
+        leaf.appendChild(el('folio'));
+        start = stop;
+      }
+    }
+
+    section('', blocks, function () { return el('part'); }, hero ? [hero] : []);
+    back.forEach(function (matter) {
+      matter.remove();
+      var list = matter.querySelector('ul, ol');
+      section(matter.className, Array.prototype.slice.call(list.children), function (start) {
+        var copy = list.cloneNode(false);
+        if (start && copy.tagName === 'OL') {
+          copy.start = start + 1;
+          copy.style.counterReset = 'note ' + start;
+        }
+        return copy;
+      }, [matter.querySelector('.rule').cloneNode(true), matter.querySelector('.section-title').cloneNode(true)]);
     });
   }
 
@@ -335,7 +390,7 @@
     a.setAttribute('aria-label', label);
     return a;
   }
-  function paginate() {
+  function paginate(compact) {
     pages = Array.prototype.slice.call(flow.querySelectorAll('.leaf'));
     pages.forEach(function (leaf, i) {
       var n = i + 1, folio = leaf.querySelector('.folio');
@@ -344,6 +399,12 @@
       var nav = folio.lastChild;
       if (pages.length === 1) return;
       if (n > 1) nav.appendChild(link(n - 1, 'Previous', 'Previous page'));
+      if (compact) { // phones: Previous, 2 of 6, Next
+        if (n === 1) nav.appendChild(document.createElement('span'));
+        nav.appendChild(document.createElement('span')).textContent = n + ' of ' + pages.length;
+        nav.appendChild(n < pages.length ? link(n + 1, 'Next', 'Next page') : document.createElement('span'));
+        return;
+      }
       pages.forEach(function (_, j) {
         // Long essays list the first, last and neighbouring pages only.
         if (pages.length > 10 && j && j < pages.length - 1 && Math.abs(j - i) > 2) {
@@ -378,18 +439,20 @@
   }
   window.addEventListener('hashchange', follow);
 
-  var lastWidth, lastHeight;
+  var lastWidth, lastHeight, columns;
   function layout() {
     var place = pages.length > 1 ? (current - 1) / (pages.length - 1) : 0;
     unpage();
     var em = parseFloat(getComputedStyle(flow).fontSize);
     var cols = essay.clientWidth / em >= 46 ? 3 : essay.clientWidth / em >= 32 ? 2 : 1;
-    lastWidth = window.innerWidth; lastHeight = window.innerHeight;
+    lastWidth = window.innerWidth; lastHeight = window.innerHeight; columns = cols;
     if (hero) { hero.removeAttribute('style'); hero.classList.remove('is-placed', 'is-first'); }
-    if (cols === 1) { plain(); return; }
-    paged(cols);
-    back.forEach(function (section) { section.remove(); backPages(section); });
-    paginate();
+    if (cols === 1) parts();
+    else {
+      paged(cols);
+      back.forEach(function (section) { section.remove(); backPages(section); });
+    }
+    paginate(cols === 1);
     show(1 + Math.round(place * (pages.length - 1)));
   }
 
@@ -407,7 +470,8 @@
   window.addEventListener('resize', function () {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      if (window.innerWidth === lastWidth && Math.abs(window.innerHeight - lastHeight) < 60) return;
+      // A phone's address bar changes the height while scrolling: not a resize.
+      if (window.innerWidth === lastWidth && (columns === 1 || Math.abs(window.innerHeight - lastHeight) < 60)) return;
       layout();
     }, 150);
   });

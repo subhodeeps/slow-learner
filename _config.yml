@@ -39,5 +39,8 @@ markdown: kramdown
 plugins:
   - jekyll-paginate
 
+# Average silent reading speed for the "min read" estimate.
+words_per_minute: 238
+
 paginate: 7
 paginate_path: "/page/:num/"

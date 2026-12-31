@@ -46,6 +46,8 @@ html:has(.front) { scroll-snap-type: y proximity; scroll-padding-top: 2.2em; }
 .entry-untitled { font-size: 1.15em; font-style: italic; line-height: 1.26; margin: .2em 0 .45em; a { color: $ink; } }
 .entry-date { color: $muted; font-size: .88em; font-style: italic; }
 
+.reading-time { white-space: nowrap; }
+
 .pagination {
   color: $muted;
   display: grid;

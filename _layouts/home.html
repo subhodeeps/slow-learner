@@ -21,7 +21,7 @@ layout: default
       {% if post.title != "" %}<h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>{% endif %}
       {% if post.author %}<p class="byline"><em>By</em> <span>{{ post.author }}</span></p>{% endif %}
       <p class="lead-excerpt">{% include post-excerpt.html words=80 %}</p>
-      <p class="entry-date"><a href="{{ post.url | relative_url }}">Continue reading</a> &nbsp;·&nbsp; {{ post.date | date: "%B %-d, %Y" }}</p>
+      <p class="entry-date"><a href="{{ post.url | relative_url }}">Continue reading</a><br>{{ post.date | date: "%B %-d, %Y" }} &nbsp;·&nbsp; {% include reading-time.html content=post.content %}</p>
     </div>
     {% if post.hero %}
     <figure class="hero">
