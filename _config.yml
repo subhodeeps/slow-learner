@@ -18,10 +18,12 @@ author: Subhodeep Sarkar
 lang: en-GB
 description: Essays by Subhodeep Sarkar
 # Printed at the end of every essay.
-author_bio: >-
+author_bio: |-
   Subhodeep Sarkar is a postdoctoral researcher at the Indian Institute of
   Technology Gandhinagar and works on various aspects of general relativity and
-  black hole physics. Papers, notes and contact details are at [subhodeeps.vercel.app](https://subhodeeps.vercel.app/).
+  black hole physics.
+
+  [Academic website](https://subhodeeps.vercel.app/)
 timezone: Asia/Kolkata # GitHub builds in UTC and would hold back a post dated today until 05:30
 baseurl: "/slow-learner" # must match the name of the GitHub repo
 url: "https://subhodeeps.github.io" # GitHub Pages serves the repo at url + baseurl
