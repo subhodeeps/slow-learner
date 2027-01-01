@@ -1,0 +1,14 @@
+{%- comment -%} Closes an essay. columns.js moves it under the last page of text; without the script it follows the references. {%- endcomment -%}
+{%- assign other = page.next | default: page.previous -%}
+<section class="essay-end" aria-label="About this essay">
+  <div class="rule"></div>
+  <div class="essay-end-body">
+    {% if site.author_bio %}<div>{{ site.author_bio | markdownify }}</div>{% endif %}
+    <div><p><span class="lead-in">Cite as</span> {{ page.author | default: site.author }}, “{{ page.title | strip_html }}”, <em>{{ site.title }}</em>, {{ page.date | date: "%B %-d, %Y" }}, <a href="{{ page.url | absolute_url }}">{{ page.url | absolute_url | remove: 'https://' | replace: '/', '/<wbr>' }}</a>.</p></div>
+    <div>
+      {% if page.pdf %}<p><a href="{{ page.pdf | relative_url }}" type="application/pdf">Read this essay as a PDF</a></p>{% endif %}
+      <p><a href="{{ '/feed.xml' | relative_url }}">Follow new essays by RSS</a></p>
+      {% if other %}<p>Another essay: <a href="{{ other.url | relative_url }}">{{ other.title }}</a></p>{% endif %}
+    </div>
+  </div>
+</section>

@@ -21,7 +21,7 @@ layout: default
   <div class="flow e-content" itemprop="articleBody">
     {% if page.hero %}
     <figure class="hero">
-      <img src="{{ page.hero.src }}" alt="{{ page.hero.alt | escape }}">
+      {% include hero-image.html hero=page.hero %}
       {% if page.hero.caption %}<figcaption>{{ page.hero.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
     </figure>
     {% endif %}
@@ -39,6 +39,8 @@ layout: default
     {{ page.references | markdownify }}
   </section>
   {% endif %}
+
+  {% include essay-end.html %}
 
   <p class="folio folio--static"><time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%B %-d, %Y" }}</time> &nbsp;·&nbsp; <a href="{{ home }}">{{ domain }}</a></p>
 

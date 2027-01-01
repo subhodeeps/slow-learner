@@ -31,6 +31,7 @@ html:has(.front) { scroll-snap-type: y proximity; scroll-padding-top: 2.2em; }
   h2 { font-size: 1.95em; line-height: 1.12; margin: .15em 0 .4em; text-wrap: balance; }
 }
 .lead-excerpt { hyphens: auto; margin: 1em 0; text-align: justify; }
+.lead-summary { hyphens: none; text-align: left; text-wrap: pretty; }
 .lead:not(.lead--hero) { margin-left: auto; margin-right: auto; max-width: 36em; text-align: center; }
 
 .entries {

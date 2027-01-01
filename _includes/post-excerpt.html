@@ -1,2 +1,3 @@
+{%- comment -%} The essay's own summary if it has one, and otherwise its opening words. {%- endcomment -%}
 {%- assign words = include.words | default: site.excerpt_length | default: 34 -%}
-{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: words, '…' }}
+{%- if post.summary -%}{{ post.summary | smartify }}{%- else -%}{{ post.excerpt | strip_html | normalize_whitespace | truncatewords: words, '…' }}{%- endif -%}

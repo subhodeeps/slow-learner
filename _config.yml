@@ -17,6 +17,12 @@ title: Slow Learner
 author: Subhodeep Sarkar
 lang: en-GB
 description: Essays by Subhodeep Sarkar
+# Printed at the end of every essay.
+author_bio: >-
+  Subhodeep Sarkar is a postdoctoral researcher at the Indian Institute of
+  Technology Gandhinagar, working on strong-field gravity. Papers, notes and
+  contact details are at [subhodeeps.vercel.app](https://subhodeeps.vercel.app/).
+timezone: Asia/Kolkata # GitHub builds in UTC and would hold back a post dated today until 05:30
 baseurl: "/slow-learner" # must match the name of the GitHub repo
 url: "https://subhodeeps.github.io" # GitHub Pages serves the repo at url + baseurl
 icon: /assets/images/icon-512.png
@@ -27,14 +33,12 @@ markdown: kramdown
 # Exclude from processing.
 # The following items will not be processed, by default. Create a custom list
 # to override the default setting.
-# exclude:
-#   - Gemfile
-#   - Gemfile.lock
-#   - node_modules
-#   - vendor/bundle/
-#   - vendor/cache/
-#   - vendor/gems/
-#   - vendor/ruby/
+# Jekyll already leaves out the Gemfile, vendor and node_modules.
+exclude:
+  - README.md
+  - CODE_OF_CONDUCT.md
+  - hitchens-theme.gemspec
+  - screenshot.png
 
 plugins:
   - jekyll-paginate

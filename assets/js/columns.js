@@ -7,6 +7,7 @@
  * leave room for the photograph, and later pages can hold a pull quote.
  * Phones get one column in pages a few screens long (see parts below), without
  * the pull quotes. Printing gets the plain, unsplit text.
+ * Arrow keys, Space, Page Up and Page Down and a sideways swipe turn the pages.
  */
 (function () {
   'use strict';
@@ -26,6 +27,13 @@
     section.appendChild(notes);
     flow.after(section);
   }
+  // Displayed equations arrive as bare text between the paragraphs.
+  Array.prototype.slice.call(flow.childNodes).forEach(function (n) {
+    if (n.nodeType !== Node.TEXT_NODE || !n.data.trim()) return;
+    var box = el('equation');
+    n.replaceWith(box);
+    box.appendChild(n);
+  });
   var blocks = Array.prototype.slice.call(flow.children);
   var quotes = Array.prototype.map.call(
     document.querySelectorAll('.pull-quote-source'),
@@ -38,6 +46,12 @@
     return node;
   }
   function bottom(node) { return node.getBoundingClientRect().bottom; }
+  // Sets an equation wider than its column smaller, down to 70%; beyond that it scrolls.
+  function fit(node) {
+    if (!node.classList.contains('equation')) return;
+    var room = node.clientWidth / node.scrollWidth;
+    if (room < 1) node.style.fontSize = Math.max(0.7, room * 0.99) + 'em';
+  }
 
   // ---- Splitting a block at a line -------------------------------------
   function textNodes(node) {
@@ -131,6 +145,7 @@
     while (queue.length) {
       var node = queue[0].cloneNode(true);
       frame.appendChild(node);
+      fit(node);
       if (bottom(node) <= limit + 1) { queue.shift(); continue; }
       var rest = split(node, limit, lh);
       if (rest) { queue[0] = rest; break; }
@@ -177,7 +192,7 @@
       }
       var trial = open(true), list = wrap(0);
       trial.appendChild(list);
-      items.forEach(function (item) { list.appendChild(item.cloneNode(true)); });
+      items.forEach(function (item) { fit(list.appendChild(item.cloneNode(true))); });
       var top = list.getBoundingClientRect().top;
       var ends = Array.prototype.map.call(list.children, function (n) { return bottom(n) - top; });
       var total = ends[ends.length - 1] || 0;
@@ -193,8 +208,8 @@
         var leaf = open(cls === '' && start === 0);
         if (start === 0) before.forEach(function (n) { leaf.appendChild(n); });
         var holder = wrap(start);
-        items.slice(start, stop).forEach(function (item) { holder.appendChild(item.cloneNode(true)); });
         leaf.appendChild(holder);
+        items.slice(start, stop).forEach(function (item) { fit(holder.appendChild(item.cloneNode(true))); });
         leaf.appendChild(el('folio'));
         start = stop;
       }
@@ -377,11 +392,13 @@
   // ---- Showing one page at a time ---------------------------------------
   var pages = [], current = 1;
   var back = Array.prototype.slice.call(essay.querySelectorAll('.back-matter'));
+  var ending = essay.querySelector('.essay-end');
 
   function unpage() {
     delete essay.dataset.page;
     pages = [];
     flow.after.apply(flow, back);
+    if (ending) essay.querySelector('.folio--static').before(ending);
   }
   function link(n, text, label) {
     var a = document.createElement('a');
@@ -406,6 +423,9 @@
     }
     pages.forEach(function (leaf, i) {
       var n = i + 1, folio = leaf.querySelector('.folio');
+      leaf.tabIndex = -1;
+      leaf.setAttribute('role', 'group');
+      leaf.setAttribute('aria-label', 'Page ' + n + ' of ' + pages.length);
       folio.innerHTML = '<em></em><nav class="pager" aria-label="Pages of this essay"></nav>';
       folio.firstChild.innerHTML = essay.querySelector('.folio--static').innerHTML;
       var left = timeLeft(compact ? n : i);
@@ -442,6 +462,50 @@
       else leaf.setAttribute('hidden', 'until-found');
     });
   }
+  // Turning a page replaces the address, so that Back leaves the essay in one step.
+  function turn(n) {
+    if (n < 1 || n > pages.length || n === current) return false;
+    history.replaceState(null, '', '#page-' + n);
+    show(n);
+    window.scrollTo(0, 0);
+    pages[n - 1].focus({ preventScroll: true });
+    return true;
+  }
+  flow.addEventListener('click', function (event) {
+    var a = event.target.closest('.pager a');
+    if (!a || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    turn(+a.hash.slice(6));
+  });
+  document.addEventListener('keydown', function (event) {
+    if (pages.length < 2 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest('input, textarea, select, button, pre, .equation, [contenteditable]')) return;
+    var view = document.scrollingElement, step = 0;
+    var top = view.scrollTop <= 1, foot = view.scrollTop + window.innerHeight >= view.scrollHeight - 2;
+    if (event.key === 'ArrowRight' && !event.shiftKey) step = 1;
+    else if (event.key === 'ArrowLeft' && !event.shiftKey) step = -1;
+    // These scroll first, and turn the page once there is no more of it to see.
+    else if (event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey)) step = foot ? 1 : 0;
+    else if (event.key === 'PageUp' || (event.key === ' ' && event.shiftKey)) step = top ? -1 : 0;
+    if (step && turn(current + step)) event.preventDefault();
+  });
+  var touch = null;
+  flow.addEventListener('touchstart', function (event) {
+    var t = event.touches[0], edge = 24; // the edges belong to the browser's own gestures
+    touch = event.touches.length === 1 && t.clientX > edge && t.clientX < window.innerWidth - edge &&
+      !event.target.closest('pre, .equation') ? { x: t.clientX, y: t.clientY, time: Date.now() } : null;
+  }, { passive: true });
+  flow.addEventListener('touchend', function (event) {
+    var from = touch, t = event.changedTouches[0];
+    touch = null;
+    if (!from || event.touches.length || Date.now() - from.time > 600) return;
+    var x = t.clientX - from.x, y = t.clientY - from.y;
+    if (Math.abs(x) < 60 || Math.abs(x) < 2.5 * Math.abs(y)) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.01) return; // zoomed in: a swipe pans
+    if (!window.getSelection().isCollapsed) return;
+    turn(current + (x < 0 ? 1 : -1));
+  }, { passive: true });
+
   // Follows #page-3, or a link to something inside a page such as a footnote.
   function follow() {
     var hash = decodeURIComponent(location.hash.slice(1)), match = /^page-(\d+)$/.exec(hash);
@@ -465,6 +529,10 @@
     else {
       paged(cols);
       back.forEach(function (section) { section.remove(); backPages(section); });
+    }
+    if (ending) {
+      var texts = flow.querySelectorAll('.leaf:not(.back-matter)');
+      texts[texts.length - 1].querySelector('.folio').before(ending);
     }
     paginate(cols === 1);
     show(1 + Math.round(place * (pages.length - 1)));
@@ -499,7 +567,9 @@
   var ready = [
     document.fonts.load('1em "EB Garamond"'), document.fonts.load('italic 1em "EB Garamond"'),
     document.fonts.load('bold 1em "TeX Gyre Schola"')];
-  if (hero) ready.push(hero.querySelector('img').decode());
+  [hero].concat(blocks).forEach(function (b) {
+    if (b) b.querySelectorAll('img').forEach(function (img) { ready.push(img.decode()); });
+  });
   Promise.race([
     Promise.allSettled(ready),
     new Promise(function (done) { setTimeout(done, 2500); })

@@ -1,13 +1,17 @@
 # frozen_string_literal: true
 
+require "cgi"
+
 # Reads an essay the way writings/templates/nyrb.lua does, so the same Markdown
 # builds both the PDF and the web page:
 #   - the level-one heading becomes the title
-#   - the first standalone image, with its italic caption, becomes the hero
+#   - the first standalone image, with its italic caption, becomes the hero;
+#     later ones become figures where they stand
 #   - the first word gets a drop initial and small capitals
 #   - the last paragraph gets the closing square
 #   - "## References" is split off into its own two-column section
-# A file at pdf/<post-slug>.pdf is picked up as the PDF edition of that post.
+# A file at pdf/<post-slug>.pdf is picked up as the PDF edition of that post, and
+# photo.avif beside photo.png is served in its place to browsers that can read it.
 module Review
   class EssayGenerator < Jekyll::Generator
     priority :high
@@ -18,7 +22,7 @@ module Review
     def generate(site)
       base = site.config["baseurl"].to_s
       site.posts.docs.each do |doc|
-        prepare(doc, base)
+        prepare(doc, base, site)
         pdf = "pdf/#{doc.data["slug"]}.pdf"
         doc.data["pdf"] ||= "/#{pdf}" if File.file?(site.in_source_dir(pdf))
       end
@@ -26,7 +30,7 @@ module Review
 
     private
 
-    def prepare(doc, base)
+    def prepare(doc, base, site)
       text = doc.content.gsub("\r\n", "\n")
       # kramdown writes inline maths with double dollars; pandoc uses single.
       text = text.gsub(CODE_OR_MATH) { Regexp.last_match(1) || "$$#{Regexp.last_match(2)}$$" }
@@ -43,16 +47,35 @@ module Review
 
       text = text.sub(HERO) do
         alt, src, caption = Regexp.last_match.captures
-        src = "#{base}/#{src}" unless src.match?(%r{\A(?:https?:)?/})
-        doc.data["hero"] = { "src" => src, "alt" => alt, "caption" => caption }
+        light = src.sub(/\.\w+\z/, ".avif")
+        light = nil unless light != src && File.file?(site.in_source_dir(light))
+        width, height = png_size(site.in_source_dir(src))
+        doc.data["hero"] = { "src" => local(src, base), "alt" => alt, "caption" => caption,
+                             "avif" => light && local(light, base), "width" => width, "height" => height }
         ""
       end
+      text = text.gsub(HERO) { figure(*Regexp.last_match.captures, base) }
       # The photograph moves to the first page, so it is now above, not below.
       text = text.gsub(/(\]\([^)\s]+\)) below,/, '\1 above,') if doc.data["hero"]
       text = text.gsub("](images/", "](#{base}/images/")
 
       doc.content = end_mark(initial(text.strip))
       doc.data["excerpt"] = Jekyll::Excerpt.new(doc) if doc.generate_excerpt?
+    end
+
+    def local(src, base)
+      src.match?(%r{\A(?:https?:)?/}) ? src : "#{base}/#{src}"
+    end
+
+    def figure(alt, src, caption, base)
+      note = caption && %(\n<figcaption markdown="span">#{caption}</figcaption>)
+      %(<figure>\n<img src="#{local(src, base)}" alt="#{CGI.escapeHTML(alt)}">#{note}\n</figure>)
+    end
+
+    # Width and height, so that the page keeps room for the photograph while it loads.
+    def png_size(path)
+      head = File.file?(path) ? File.binread(path, 24) : ""
+      head.start_with?("\x89PNG".b) ? head[16, 8].unpack("N2") : nil
     end
 
     # Openings that start with a quotation mark, figure or markup are left plain.

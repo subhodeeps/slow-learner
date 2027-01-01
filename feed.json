@@ -18,6 +18,7 @@ layout: null
         {
             "id": "{{ post.url | absolute_url | sha1 }}",
             {% if post.title != "" %}"title": {{ post.title | jsonify }},{% endif %}
+            {% if post.summary %}"summary": {{ post.summary | jsonify }},{% endif %}
             "content_text": {{ content_text | jsonify }},
             "content_html": {{ content_html | jsonify }},
             "url": "{{ post.url | absolute_url}}",

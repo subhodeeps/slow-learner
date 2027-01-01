@@ -20,12 +20,12 @@ layout: default
       <p class="kicker">{{ post.kicker | default: post.categories.first | default: 'Essay' }}</p>
       {% if post.title != "" %}<h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>{% endif %}
       {% if post.author %}<p class="byline"><em>By</em> <span>{{ post.author }}</span></p>{% endif %}
-      <p class="lead-excerpt">{% include post-excerpt.html words=80 %}</p>
+      <p class="lead-excerpt{% if post.summary %} lead-summary{% endif %}">{% include post-excerpt.html words=80 %}</p>
       <p class="entry-date"><a href="{{ post.url | relative_url }}">Continue reading</a><br>{{ post.date | date: "%B %-d, %Y" }} &nbsp;·&nbsp; {% include reading-time.html content=post.content %}</p>
     </div>
     {% if post.hero %}
     <figure class="hero">
-      <a href="{{ post.url | relative_url }}" tabindex="-1"><img src="{{ post.hero.src }}" alt="{{ post.hero.alt | escape }}"></a>
+      <a href="{{ post.url | relative_url }}" tabindex="-1">{% include hero-image.html hero=post.hero %}</a>
       {% if post.hero.caption %}<figcaption>{{ post.hero.caption | markdownify | remove: '<p>' | remove: '</p>' }}</figcaption>{% endif %}
     </figure>
     {% endif %}

@@ -1,0 +1,1 @@
+<picture>{% if include.hero.avif %}<source srcset="{{ include.hero.avif }}" type="image/avif">{% endif %}<img src="{{ include.hero.src }}" alt="{{ include.hero.alt | escape }}"{% if include.hero.width %} width="{{ include.hero.width }}" height="{{ include.hero.height }}"{% endif %}></picture>
