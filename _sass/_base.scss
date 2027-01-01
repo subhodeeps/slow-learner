@@ -150,23 +150,24 @@ math { font-family: "Garamond Math", math; }
   &:focus { top: .5em; }
 }
 
-// Stays in view at the top of every page, across the full window.
+// A quiet strip at the top of every page, across the full window, on one line.
 .pdf-banner {
   background: var(--banner);
   box-shadow: 0 0 0 100vmax var(--banner);
   clip-path: inset(0 -100vmax);
   color: var(--banner-ink);
   display: flex;
+  font-size: .86em;
   gap: 1.5em;
   justify-content: space-between;
-  padding: .5em 0;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  strong { flex: none; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  padding: .4em 0;
+  white-space: nowrap;
+  > span { overflow: hidden; text-overflow: ellipsis; }
+  strong { color: $linkink; flex: none; font-weight: 400; }
   &:hover { text-decoration: none; }
-  &:hover strong { text-decoration-thickness: 2px; }
-  &:focus-visible { outline-color: var(--banner-ink); outline-offset: -3px; }
+  &:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  &:focus-visible { outline-offset: -3px; }
 }
-html { scroll-padding-top: 3em; }
+@media (max-width: 639px) { .pdf-banner-label { display: none; } }
+html { scroll-padding-top: 1em; }
 @media print { .pdf-banner { display: none; } }

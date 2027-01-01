@@ -35,6 +35,12 @@
     box.appendChild(n);
   });
   var blocks = Array.prototype.slice.call(flow.children);
+  // Lets a name such as TheoPhysEval break between its parts, which browsers won't do.
+  blocks.forEach(function (b) {
+    textNodes(b).forEach(function (n) {
+      if (!n.parentElement.closest('pre, code')) n.data = n.data.replace(/(\p{L}{3}\p{Ll})(?=\p{Lu}\p{Ll}{2})/gu, '$1\u00AD');
+    });
+  });
   var quotes = Array.prototype.map.call(
     document.querySelectorAll('.pull-quote-source'),
     function (t) { return t.content.firstElementChild; });
@@ -90,7 +96,7 @@
     if (lo <= 0 || lo >= total) return null;
 
     var at = locate(lo), before = locate(lo - 1);
-    var letter = /[\p{L}\p{M}]/u;
+    var letter = /[\p{L}\p{M}\u00AD]/u;
     var hyphenated = letter.test(before.node.data[before.offset]) && letter.test(at.node.data[at.offset]);
     var math = at.node.parentElement.closest('math');
     if (math) { range.setStartBefore(math); hyphenated = false; }
@@ -461,6 +467,7 @@
       if (i + 1 === current) leaf.removeAttribute('hidden');
       else leaf.setAttribute('hidden', 'until-found');
     });
+    document.dispatchEvent(new Event('essay:page'));
   }
   // Turning a page replaces the address, so that Back leaves the essay in one step.
   function turn(n) {

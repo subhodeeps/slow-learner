@@ -2,7 +2,7 @@
 layout: post
 author: Subhodeep Sarkar
 author_url: https://subhodeeps.github.io/
-summary: "Using LLMs in physics, I've found that getting an answer is easier than checking the reasoning behind it."
+summary: "Critical thinking may yet become a valuable skill in research, if only because you will still need a scapegoat to sign off on the drivel produced by prompting."
 pull_quotes:
   - Whether a paper arrives wrapped in dense jargon or effortless prose, the writing itself no longer tells you much about the quality of the work behind it.
   - Once a paper written by a model is reviewed by a second model and summarised by a third for someone who cites it in a fourth, what are the people in that chain for?

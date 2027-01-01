@@ -6,7 +6,7 @@
 {%- endif -%}
 {%- if edition -%}
 <a class="pdf-banner" href="{{ edition.pdf | relative_url }}" type="application/pdf">
-  <span>{% if page.pdf %}This essay is also a typeset PDF{% else %}Latest essay: <em>{{ edition.title }}</em>{% endif %}</span>
+  <span>{% if page.pdf %}This essay is also a typeset PDF{% else %}<span class="pdf-banner-label">Latest essay: </span><em>{{ edition.title }}</em>{% endif %}</span>
   <strong>Read the PDF</strong>
 </a>
 {%- endif -%}

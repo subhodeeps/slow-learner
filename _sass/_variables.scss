@@ -8,8 +8,8 @@
   --linkink:  #2E235E;
   --muted:    #5A5F6A;
   --hairline: #A6A9B0;
-  --banner:     #2E3441;
-  --banner-ink: #F6F7F9;
+  --banner:     #E8E9EC; // 7% ink
+  --banner-ink: var(--muted);
   --code-word:   #164B4F; // teal
   --code-string: #6E4A12; // amber
   --code-number: #4E2154; // plum
@@ -22,8 +22,8 @@
   --linkink:  #B4D0E6;
   --muted:    #B3B9C4;
   --hairline: #727884;
-  --banner:     #20242D;
-  --banner-ink: #D8DEE9;
+  --banner:     #3A404C;
+  --banner-ink: var(--muted);
   --code-word:   #A8D3D1;
   --code-string: #EFD39A;
   --code-number: #D6BFDC;

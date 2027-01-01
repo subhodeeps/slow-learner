@@ -6,7 +6,7 @@
     if (saved === 'dark') root.dataset.theme = saved;
     function dark() { return root.dataset.theme === 'dark'; }
     function sync() {
-      document.querySelector('meta[name="theme-color"]').content = dark() ? '#20242D' : '#2E3441';
+      document.querySelector('meta[name="theme-color"]').content = dark() ? '#3A404C' : '#E8E9EC';
       document.querySelectorAll('.theme-switch').forEach(function (b) {
         b.textContent = dark() ? 'Light' : 'Dark';
         b.setAttribute('aria-label', 'Switch to the ' + (dark() ? 'light' : 'dark') + ' theme');
