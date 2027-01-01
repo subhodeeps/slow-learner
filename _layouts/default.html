@@ -10,7 +10,19 @@
     <link rel="preload" href="{{ '/assets/fonts/ebgaramond-regular.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ '/assets/fonts/texgyreschola-bold.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?{{ site.time | date: '%s' }}">
+    <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32">
+    <link rel="icon" href="{{ '/assets/images/icon.svg' | relative_url }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ site.icon | relative_url }}">
+    <meta property="og:site_name" content="{{ site.title | escape }}">
+    <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+    <meta property="og:title" content="{% if page.layout != 'home' and page.title and page.title != "" %}{{ page.title | strip_html | escape }}{% else %}{{ site.title | escape }}{% endif %}">
+    <meta property="og:description" content="{% if page.excerpt and page.layout == 'post' %}{{ page.excerpt | strip_html | normalize_whitespace | truncatewords: 32 | escape }}{% else %}{{ site.description | escape }}{% endif %}">
+    <meta property="og:url" content="{{ page.url | remove: 'index.html' | absolute_url }}">
+    <meta property="og:image" content="{{ '/assets/images/preview.png' | absolute_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ site.title | escape }}: {{ site.description | escape }}">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
     {%- if jekyll.environment == 'production' and site.google_analytics -%}
       {%- include google-analytics.html -%}
