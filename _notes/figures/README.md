@@ -137,7 +137,7 @@ The table is for the light page. On the dark page `main` is the same, so that th
 | one panel | 7.3 × 4.9 | context 1.0pt, subject 2.0pt | 20pt |
 | one column | 6.4 × 3.7 | 2.2pt | 20pt |
 | one column, tall | 6.4 × 6.4 | 2.2pt | 20pt |
-| one column, two maps | 6.4 × 9.0 | contours 1.0pt | 20pt |
+| one column, two maps | 6.4 × 8.55 | contours 1.0pt | 20pt |
 | two columns (`{.wide}`) | 10.0 × 2.77 | 2.0pt | 20pt |
 | three columns (`{.full}`) | 15.2 × 4.21, or 3.7 high for a signal | context 1.0pt, subject 2.0 to 2.2pt | 20pt |
 | two panels | 9.4 × 5.0 | 2.2pt, guides 0.7 to 0.9pt | 20pt, titles 23pt |
