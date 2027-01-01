@@ -409,13 +409,13 @@
       folio.innerHTML = '<em></em><nav class="pager" aria-label="Pages of this essay"></nav>';
       folio.firstChild.innerHTML = essay.querySelector('.folio--static').innerHTML;
       var left = timeLeft(compact ? n : i);
-      if (left) folio.firstChild.append('\u00a0\u00a0·\u00a0 ' + left);
+      if (left && !compact) folio.firstChild.append('\u00a0\u00a0·\u00a0 ' + left);
       var nav = folio.lastChild;
       if (pages.length === 1) return;
       if (n > 1) nav.appendChild(link(n - 1, 'Previous', 'Previous page'));
-      if (compact) { // phones: Previous, 2 of 6, Next
+      if (compact) { // phones: Previous, 2 of 6 · 5 min left, Next
         if (n === 1) nav.appendChild(document.createElement('span'));
-        nav.appendChild(document.createElement('span')).textContent = n + ' of ' + pages.length;
+        nav.appendChild(document.createElement('span')).textContent = n + ' of ' + pages.length + (left ? ' · ' + left : '');
         nav.appendChild(n < pages.length ? link(n + 1, 'Next', 'Next page') : document.createElement('span'));
         return;
       }
