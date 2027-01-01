@@ -4,7 +4,8 @@
  * the others at its foot (#page-2 and so on). Notes and references follow on
  * pages of two columns.
  * As in the PDF, text runs through a list of frames: on page one the frames
- * leave room for the photograph, and later pages can hold a pull quote.
+ * leave room for the photograph, and later pages can hold a pull quote or a
+ * wide figure, at the head of the last two columns or of all of them.
  * Phones get one column in pages a few screens long (see parts below), without
  * the pull quotes. Printing gets the plain, unsplit text.
  * Arrow keys, Space, Page Up and Page Down and a sideways swipe turn the pages.
@@ -104,6 +105,10 @@
     range.setEnd(p, p.childNodes.length);
 
     var rest = p.cloneNode(false);
+    if (p.id) { // only the first piece keeps the address
+      rest.dataset.of = p.id;
+      rest.removeAttribute('id');
+    }
     rest.appendChild(range.extractContents());
     rest.classList.add('continued');
     p.classList.add('broken');
@@ -144,15 +149,25 @@
     return null;
   }
 
-  // Pours blocks into one frame and returns what is left over.
-  function fill(frame, queue, height, lh) {
+  // Pours blocks into one frame and returns what is left over. Wide figures
+  // take no room here: they go to `passed`, for the page to place. A figure that
+  // does not fit waits for the head of the next frame, and the text goes on.
+  var passed = [];
+  function fill(frame, queue, height, lh, spread) {
     queue = queue.slice();
+    var held = [];
     var limit = frame.getBoundingClientRect().top + height;
     while (queue.length) {
+      if (spread && queue[0].classList.contains('is-wide')) { passed.push(queue.shift()); continue; }
       var node = queue[0].cloneNode(true);
       frame.appendChild(node);
       fit(node);
       if (bottom(node) <= limit + 1) { queue.shift(); continue; }
+      if (spread && node.tagName === 'FIGURE' && queue.length > 1) {
+        node.remove();
+        held.push(queue.shift());
+        continue;
+      }
       var rest = split(node, limit, lh);
       if (rest) { queue[0] = rest; break; }
       if (frame.children.length === 1 && height > 12 * lh) { queue.shift(); break; } // taller than a page
@@ -165,7 +180,7 @@
       }
       break;
     }
-    return queue;
+    return held.concat(queue);
   }
 
   // ---- Pages ------------------------------------------------------------
@@ -264,6 +279,7 @@
       body.replaceChildren();
       body.style.height = lines * lh + 'px';
       var frames = [];
+      passed = [];
       function frame(col, from, to) { if (to - from >= 2) frames.push([col, from, to]); }
       var c;
       if (extras.hero) {
@@ -274,18 +290,19 @@
         frame(cols - 2, 0, a); frame(cols - 1, 0, a);
         frame(cols - 2, b, lines); frame(cols - 1, b, lines);
       } else {
+        if (extras.wide) place(body, extras.wide.cloneNode(true), cols - extras.span, extras.span, 0);
         for (c = 0; c < cols; c++) {
           if (extras.quote && c === extras.col) {
             var y = Math.round((lines - extras.deep) * 0.45);
             var q = place(body, extras.quote.cloneNode(true), c, 1, y);
             q.style.height = extras.deep * lh + 'px';
             frame(c, 0, y); frame(c, y + extras.deep, lines);
-          } else frame(c, 0, lines);
+          } else frame(c, extras.wide && c >= cols - extras.span ? extras.deep : 0, lines);
         }
       }
       frames.forEach(function (f) {
         var node = place(body, el('frame'), f[0], 1, f[1]);
-        text = fill(node, text, (f[2] - f[1]) * lh, lh);
+        text = fill(node, text, (f[2] - f[1]) * lh, lh, true);
       });
       return text;
     }
@@ -334,6 +351,12 @@
         if (extras.deep + 8 > lines) extras = {};
       }
       var rest = draw(leaf, queue, lines, extras);
+      if (passed.length && !extras.hero) {
+        // The text beside a wide figure is on this page, so the figure is too.
+        var span = passed[0].classList.contains('is-full') ? cols : 2;
+        extras = { wide: passed[0], span: span, deep: depth(passed[0].cloneNode(true), span) + 1 };
+        rest = draw(leaf, queue, lines, extras);
+      }
 
       if (!rest.length && !extras.hero) {
         // Closing page: level the columns at the shallowest depth that fits.
@@ -341,14 +364,15 @@
           extras = {};
           rest = draw(leaf, queue, lines, extras);
         }
-        var lo = 2, hi = lines;
+        var lo = extras.wide ? extras.deep : 2, hi = lines;
         while (lo < hi) {
           var mid = (lo + hi) >> 1;
           if (draw(leaf, queue, mid, extras).length) lo = mid + 1; else hi = mid;
         }
         rest = draw(leaf, queue, hi, extras);
       } else if (extras.quote) unused.shift();
-      queue = rest;
+      // One wide figure to a page: others wait for the next.
+      queue = passed.concat(rest).filter(function (b) { return b !== extras.wide; });
     }
   }
 
@@ -513,13 +537,21 @@
     turn(current + (x < 0 ? 1 : -1));
   }, { passive: true });
 
-  // Follows #page-3, or a link to something inside a page such as a footnote.
+  // Follows #page-3, or a link to something inside a page: a footnote, or a paragraph,
+  // which is tinted for a moment so that the reader can find it among the columns.
   function follow() {
     var hash = decodeURIComponent(location.hash.slice(1)), match = /^page-(\d+)$/.exec(hash);
     var target = !match && hash && document.getElementById(hash);
     if (pages.length && (match || !hash)) { show(match ? +match[1] : 1); window.scrollTo(0, 0); return; }
     if (!target) return;
     pages.forEach(function (leaf, i) { if (leaf.contains(target)) show(i + 1); });
+    if (target.parentElement.matches('.frame, .part') && target.tagName === 'P') {
+      flow.querySelectorAll('.is-linked').forEach(function (old) { old.classList.remove('is-linked'); });
+      var pieces = Array.prototype.slice.call(flow.querySelectorAll('[data-of="' + CSS.escape(hash) + '"]'));
+      [target].concat(pieces).forEach(function (piece) { piece.classList.add('is-linked'); });
+      window.scrollTo(0, 0);
+      if (target.getBoundingClientRect().top < 0.7 * window.innerHeight) return; // in view already
+    }
     target.scrollIntoView();
   }
   window.addEventListener('hashchange', follow);

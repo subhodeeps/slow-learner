@@ -14,6 +14,7 @@
   --code-string: #6E4A12; // amber
   --code-number: #4E2154; // plum
   --code-error:  #6B1D2A; // red
+  --flame:       #C08A32;
 }
 @mixin night {
   color-scheme: dark;
@@ -28,6 +29,7 @@
   --code-string: #EFD39A;
   --code-number: #D6BFDC;
   --code-error:  #EFC0C4;
+  --flame:       #EFD39A;
 }
 
 :root { @include snow; }

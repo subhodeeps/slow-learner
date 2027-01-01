@@ -27,7 +27,7 @@
 
   // What to show for a link, if anything: links in the lists themselves get no card.
   function content(a) {
-    if (!a || !essay.contains(a) || a.closest('.back-matter, .essay-end, .folio, .byline')) return null;
+    if (!a || !essay.contains(a) || a.closest('.back-matter, .essay-end, .folio, .byline, .pilcrow')) return null;
     if (a.classList.contains('footnote')) {
       var note = document.getElementById(decodeURIComponent(a.hash.slice(1)));
       if (!note) return null;

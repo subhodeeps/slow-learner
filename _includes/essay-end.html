@@ -7,7 +7,7 @@
     <div><p><span class="lead-in">Cite as</span> {{ page.author | default: site.author }}, “{{ page.title | strip_html }}”, <em>{{ site.title }}</em>, {{ page.date | date: "%B %-d, %Y" }}, <a href="{{ page.url | absolute_url }}">{{ page.url | absolute_url | remove: 'https://' | replace: '/', '/<wbr>' }}</a>.</p></div>
     <div>
       {% if page.pdf %}<p><a href="{{ page.pdf | relative_url }}" type="application/pdf">Read this essay as a PDF</a></p>{% endif %}
-      <p><a href="{{ '/feed.xml' | relative_url }}">Follow new essays by RSS</a></p>
+      <p><a href="{{ '/subscribe.html' | relative_url }}">Follow new essays by RSS</a></p>
       {% if other %}<p>Another essay: <a href="{{ other.url | relative_url }}">{{ other.title }}</a></p>{% endif %}
     </div>
   </div>

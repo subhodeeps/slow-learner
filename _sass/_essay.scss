@@ -59,13 +59,59 @@
 
 // Links in running text. Their colour alone is too close to the ink to be seen.
 .flow p, .flow li, .flow figcaption, .page-body, .back-matter li, .essay-end, .lead figcaption, .card {
-  a:not(.footnote):not(.reversefootnote) {
+  a:not(.footnote):not(.reversefootnote):not(.pilcrow) {
     text-decoration: underline;
     text-decoration-color: $hairline;
     text-decoration-color: color-mix(in srgb, currentColor 55%, $stock);
     text-decoration-thickness: 1px;
     text-underline-offset: .15em;
     &:hover { text-decoration-color: currentColor; }
+  }
+}
+
+// A paragraph's own link (paragraphs.js) stands in its indent, or beside it if it has none.
+.pilcrow {
+  color: $muted;
+  hyphens: none;
+  line-height: inherit;
+  margin-left: -1.1em;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  text-align: left;
+  text-indent: 0;
+  user-select: none;
+  width: 1.1em;
+  z-index: 1;
+  &, &:hover { text-decoration: none; }
+  &:hover { color: $linkink; }
+  &::before { content: "¶"; }
+  &[data-note]::after {
+    background: $stock;
+    border: 1px solid $hairline;
+    bottom: 100%;
+    content: attr(data-note);
+    font-size: .86em;
+    left: 0;
+    line-height: 1.3;
+    padding: .15em .55em .2em;
+    position: absolute;
+    white-space: nowrap;
+  }
+}
+// A drop cap takes up the indent, so there it stands in the margin.
+.flow p:has(> .initial) { position: relative; }
+.pilcrow:has(+ .initial) { left: -1em; margin: 0; top: 0; }
+@media (hover: hover) { .flow p:hover > .pilcrow { opacity: 1; pointer-events: auto; } }
+@media (pointer: coarse) { .pilcrow::before { margin: -.7em; padding: .7em; } } // room for a fingertip
+.is-marked > .pilcrow { opacity: 1; pointer-events: auto; }
+.flow p[id] { scroll-margin-top: 4.5em; }
+// The paragraph that a shared link leads to.
+.is-linked { animation: linked 5s ease-in; }
+@keyframes linked {
+  0%, 50% {
+    background-color: color-mix(in srgb, $linkink 9%, $stock);
+    box-shadow: 0 0 0 .3em color-mix(in srgb, $linkink 9%, $stock);
   }
 }
 
@@ -126,6 +172,7 @@
   flex-direction: column;
   justify-content: center;
 }
+.leaf-body > .is-wide { margin: 0 !important; img { display: block; width: 100%; } }
 .hero.is-placed img { margin: 0 auto; width: var(--photo, 74%); }
 
 .leaf-body > .hero.is-first { justify-content: flex-start; padding-top: .3em; }
@@ -167,6 +214,21 @@ body:has(.essay[data-page]) .site-footer { display: none; }
   p + p { margin-top: .3em; }
 }
 @media (min-width: 760px) { .essay-end-body { grid-template-columns: repeat(3, 1fr); } }
+
+// The list on the Readings page: a title, then its author and source.
+.page-body dl { hyphens: none; margin-top: 1.3em; text-align: left; }
+.page-body dt { font-size: 1.1em; line-height: 1.25; }
+.page-body dd { color: $muted; margin: .1em 0 1em; }
+
+// One click selects the whole address on the Subscribe page.
+.page-body .feed-address {
+  -webkit-user-select: all;
+  margin: .8em 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-indent: 0;
+  user-select: all;
+}
 
 // ---- A reference or note, shown with its link (references.js) ----------------
 .card {
@@ -263,7 +325,7 @@ body:has(.essay[data-page]) .site-footer { display: none; }
 @media print {
   @page { margin: 16mm 15mm; }
   body { font-size: 9.2pt; max-width: none; padding: 0; }
-  .site-navigation, .site-footer, .skip-navigation, .essay-end, .card { display: none; }
+  .site-navigation, .site-footer, .skip-navigation, .essay-end, .card, .pilcrow { display: none; }
   .flow { column-gap: $gutter; columns: 3; max-width: none !important; }
   .flow .hero, .pull-quote { break-inside: avoid; }
 }

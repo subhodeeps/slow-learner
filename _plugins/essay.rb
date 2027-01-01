@@ -16,7 +16,7 @@ module Review
   class EssayGenerator < Jekyll::Generator
     priority :high
 
-    HERO = /^!\[([^\]]*)\]\(([^)\s]+)\)[ \t]*(?:\n\*(.+)\*[ \t]*)?$/
+    HERO = /^!\[([^\]]*)\]\(([^)\s]+)\)(?:\{\.(wide|full)\})?[ \t]*(?:\n\*(.+)\*[ \t]*)?$/
     CODE_OR_MATH = /(```.*?```|`[^`\n]*`)|(?<![\\$])\$(?=[^\s$])([^$\n]*?[^\s$\\])\$(?![\d$])/m
 
     def generate(site)
@@ -46,15 +46,17 @@ module Review
       doc.data["references"] = references if references
 
       text = text.sub(HERO) do
-        alt, src, caption = Regexp.last_match.captures
+        alt, src, _wide, caption = Regexp.last_match.captures
         light = src.sub(/\.\w+\z/, ".avif")
         light = nil unless light != src && File.file?(site.in_source_dir(light))
         width, height = png_size(site.in_source_dir(src))
+        dark = night(site, src)
         doc.data["hero"] = { "src" => local(src, base), "alt" => alt, "caption" => caption,
-                             "avif" => light && local(light, base), "width" => width, "height" => height }
+                             "avif" => light && local(light, base), "night" => dark && local(dark, base),
+                             "width" => width, "height" => height }
         ""
       end
-      text = text.gsub(HERO) { figure(*Regexp.last_match.captures, base) }
+      text = text.gsub(HERO) { figure(site, *Regexp.last_match.captures, base) }
       # The photograph moves to the first page, so it is now above, not below.
       text = text.gsub(/(\]\([^)\s]+\)) below,/, '\1 above,') if doc.data["hero"]
       text = text.gsub("](images/", "](#{base}/images/")
@@ -67,9 +69,21 @@ module Review
       src.match?(%r{\A(?:https?:)?/}) ? src : "#{base}/#{src}"
     end
 
-    def figure(alt, src, caption, base)
+    def figure(site, alt, src, wide, caption, base)
+      width, height = png_size(site.in_source_dir(src))
+      dark = night(site, src)
+      room = width && %( width="#{width}" height="#{height}")
+      images = [[src, "for-day"], [dark, "for-night"]].select(&:first).map do |file, page|
+        %(<img#{%( class="#{page}") if dark} src="#{local(file, base)}" alt="#{CGI.escapeHTML(alt)}"#{room}>)
+      end.join
       note = caption && %(\n<figcaption markdown="span">#{caption}</figcaption>)
-      %(<figure>\n<img src="#{local(src, base)}" alt="#{CGI.escapeHTML(alt)}">#{note}\n</figure>)
+      %(<figure#{%( class="is-wide#{' is-full' if wide == 'full'}") if wide}>\n#{images}#{note}\n</figure>)
+    end
+
+    # images/name-night.png, if there is one, takes the place of images/name.png on the dark page.
+    def night(site, src)
+      dark = src.sub(/(\.\w+)\z/, '-night\1')
+      dark if dark != src && File.file?(site.in_source_dir(dark))
     end
 
     # Width and height, so that the page keeps room for the photograph while it loads.
@@ -97,5 +111,22 @@ module Review
       blocks[last] = blocks[last].rstrip + '&nbsp;<span class="endmark"></span>'
       blocks.join("\n\n")
     end
+  end
+end
+
+# Gives each paragraph an address made of its opening words, for example
+# #one-can-read-this-episode, which paragraphs.js turns into a link.
+Jekyll::Hooks.register :posts, :post_convert do |post|
+  taken = %w(main references) + post.content.scan(/\bid="([^"]+)"/).flatten
+  post.content = post.content.gsub(%r{^<p>(.*?)</p>}m) do |paragraph|
+    text = CGI.unescapeHTML(Regexp.last_match(1).gsub(%r{<sup.*?</sup>|<[^>]+>}m, ""))
+    words = Jekyll::Utils.slugify(text.delete("'’").split.first(5).join(" "), :mode => "latin").to_s
+    next paragraph if words.empty?
+
+    id = words
+    copies = 1
+    id = "#{words}-#{copies += 1}" while taken.include?(id)
+    taken << id
+    paragraph.sub("<p>", %(<p id="#{id}">))
   end
 end

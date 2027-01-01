@@ -1,8 +1,11 @@
 - title: Contents
   url: /#contents
 
+- title: Readings
+  url: /readings.html
+
 - title: About
   url: /about.html
 
-- title: RSS
-  url: /feed.xml
+- title: Subscribe
+  url: /subscribe.html

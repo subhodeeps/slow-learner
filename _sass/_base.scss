@@ -28,6 +28,15 @@ a {
 }
 
 img { display: block; height: auto; max-width: 100%; }
+
+// A figure drawn for both pages shows the one that matches; print is always light.
+.for-night { display: none !important; }
+@media screen {
+  :root[data-theme="dark"] {
+    .for-day { display: none !important; }
+    .for-night { display: block !important; }
+  }
+}
 picture { display: contents; }
 
 code, pre { font-family: $mono; font-size: .84em; }
@@ -89,6 +98,7 @@ math { font-family: "Garamond Math", math; }
     border: 1px solid $hairline;
     box-sizing: border-box;
   }
+  .for-day img, img.for-night { border: 0; } // a plot has no box, only a photograph
   figcaption {
     color: $muted;
     font-size: .92em;
@@ -113,6 +123,10 @@ math { font-family: "Garamond Math", math; }
   li { font-style: italic; }
   .active a { color: $ink; }
 }
+// On a phone the menu has a line of its own, as wide as the text.
+@media (max-width: 499px) {
+  .site-navigation ul { flex: 1 0 100%; gap: .5em; justify-content: space-between; }
+}
 
 .theme-switch {
   background: none;
@@ -120,9 +134,31 @@ math { font-family: "Garamond Math", math; }
   color: inherit;
   cursor: pointer;
   font: inherit;
+  height: 1.2em;
   padding: 0;
-  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
-  &:focus-visible { outline: 1px solid $linkink; outline-offset: 2px; }
+  position: relative;
+  &:not([hidden]) { display: block; }
+  &::after { content: ""; inset: -.6em -.5em; position: absolute; } // room for a fingertip
+  &:hover { color: $ink; }
+  &:focus-visible { outline: 1px solid $linkink; outline-offset: .35em; }
+}
+// A candle (_includes/candle.svg): smoking on the light page, lit on the dark one.
+.candle { display: block; height: 1.55em; margin-top: -.42em; width: 1.55em; }
+.candle-smoke { opacity: .65; stroke-width: .9; }
+.candle-flame { fill: var(--flame); opacity: 0; stroke: none; transform: scale(.3); transform-origin: 10.3px 8.5px; }
+:root[data-theme="dark"] {
+  .candle-smoke { opacity: 0; }
+  .candle-flame { opacity: 1; transform: none; }
+}
+@media (hover: hover) { // about to be lit, or put out
+  :root:not([data-theme="dark"]) .theme-switch:hover {
+    .candle-smoke { opacity: 0; }
+    .candle-flame { opacity: .5; transform: scale(.75); }
+  }
+  :root[data-theme="dark"] .theme-switch:hover .candle-flame { transform: scale(.75); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .candle-smoke, .candle-flame { transition: opacity .25s, transform .35s ease-out; }
 }
 
 .site-name {
