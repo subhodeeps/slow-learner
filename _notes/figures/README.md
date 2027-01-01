@@ -137,8 +137,9 @@ The table is for the light page. On the dark page `main` is the same, so that th
 | one panel | 7.3 × 4.9 | context 1.0pt, subject 2.0pt | 20pt |
 | one column | 6.4 × 3.7 | 2.2pt | 20pt |
 | one column, tall | 6.4 × 6.4 | 2.2pt | 20pt |
+| one column, two maps | 6.4 × 9.0 | contours 1.0pt | 20pt |
 | two columns (`{.wide}`) | 10.0 × 2.77 | 2.0pt | 20pt |
-| three columns (`{.full}`) | 15.2 × 4.21 | context 1.0pt, subject 2.0pt | 20pt |
+| three columns (`{.full}`) | 15.2 × 4.21 | context 1.0pt, subject 2.0 to 2.2pt | 20pt |
 | two panels | 9.4 × 5.0 | 2.2pt, guides 0.7 to 0.9pt | 20pt, titles 23pt |
 
 The PDF prints them at about half this size.
@@ -175,7 +176,7 @@ In the post:
 *The caption.*
 ```
 
-Write `{.wide}` directly after the closing bracket of the image to set it across two columns. Use it for long signals and for figures that are much wider than they are high. With `{.full}` the image takes all three columns, which is meant for one picture in an essay.
+Write `{.wide}` directly after the closing bracket of the image to set it across two columns. Use it for long signals and for figures that are much wider than they are high. With `{.full}` the image takes all three columns, which is meant for one or two pictures in an essay.
 
 `bh_ringdown/src/essay_figures.py` is a complete example.
 
@@ -193,6 +194,10 @@ These were made for the first essay with plots, "What Rings When a Black Hole Ri
 | The flea | in a round lens. A box with two lines to its corners was tried |
 | Ends of the potential | "black hole" and "Earth", not "to the horizon" and "to us" |
 | Height of the plot of the modes | square, 6.4 × 6.4. At heights of 3.7 and 4.8 it looked squashed |
+| Maps (pseudospectra) | blue only, from the page color to `main`, with the contour lines in `main`. The darkest part is the deepest. On the dark page it is the brightest |
+| Points on a map | `ink` for the modes, red for the longest-lived one, purple for the algebraically special one, yellow for the branch cut |
+| Two maps | one above the other on the same scale. Side by side, the string was mostly empty space. Draw contours over the whole map, and choose limits that do not cut off the last one |
+| Echoes | across three columns. At two columns they were hard to see |
 | Axes with numbers | tried, but not used. `essay.axes` is there for figures whose numbers the text mentions |
 | Ringdown | a plain curve. No shading under it, no envelope, no logarithmic version |
 | First figure | one thing only, the ringdown, without the modes beside it |
